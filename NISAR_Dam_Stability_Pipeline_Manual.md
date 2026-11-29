@@ -137,6 +137,17 @@ NISAR_PR_PL/
 }
 ```
 
+#### Example B: Canadian Shield Tailings Containment Dams (Quirke TMA, Elliot Lake, ON)
+```json
+{
+  "site_name": "QuirkeTMA",
+  "bbox_wgs84": [-82.6951, 46.4971, -82.6459, 46.5103],
+  "start_date": "2026-06-17",
+  "end_date": "2026-11-28",
+  "polarization": "HH"
+}
+```
+
 ### 4.3 Phase 1: Granule Discovery (`01_search.py`)
 Queries NASA's Alaska Satellite Facility (ASF) catalog for NISAR `GSLC` granules intersecting `bbox_wgs84` and saves metadata to `outputs/search_results.json`.
 ```bash
