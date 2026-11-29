@@ -1,6 +1,6 @@
 # Technical & User Manual: NISAR L-Band InSAR Dam & Embankment Stability Pipeline
 
-**Version:** 2.2 (3D Mesh & Full 6-Phase Edition)  
+**Version:** 2.3 (Site-Agnostic Multi-Region Edition)  
 **Target Sensors:** NASA-ISRO Synthetic Aperture Radar (NISAR) L-Band (24 cm Wavelength, 12-Day Repeat)  
 **Primary Stack:** Python 3.11, `asf_search`, `earthaccess`, `h5py`, `snaphu-py`, `MintPy`, `PyAPS`, `Rasterio`, `SciPy`
 
@@ -244,6 +244,9 @@ To transition this verified manual prototype into a multi-user web application s
 
 8. **Shared Reference Datum on UTM Grids (`mintpy.reference.yx` & `maskFile = no`):** When `MintPy` stacks are geocoded in UTM meters (`X_UNIT = meters`), `mintpy.reference.lalo` interprets coordinates as degrees and raises `OUT of data coverage!`. Always compute the joint coherence pixel (`sqrt(coh_asc * coh_desc)`) in grid coordinates and set `mintpy.reference.yx = row, col` alongside `mintpy.reference.maskFile = no` so tidal water barriers in `maskConnComp.h5` do not reject valid structural benchmarks.
 9. **Multi-Core `MintPy` & Parallel Unwrapping:** `MintPy` locks `OMP_NUM_THREADS = 1` per worker to avoid thread contention. Set `mintpy.compute.cluster = local` and `mintpy.compute.numWorker = 4` (or `all`) in `smallbaselineApp.cfg`, and unwrap independent pairs concurrently via `ProcessPoolExecutor`.
+
+6. **Mixed Bandwidths & Re-Processed Granules (`_2005_` vs. `_4005_`):** Certain tracks acquire overlapping `20 MHz` (`_2005_`, `10 m x 5 m` spacing) and `40 MHz` (`_4005_`, `5 m x 5 m` spacing) frames or re-processed versions (`J_002` vs. `J_001`) on the same date. Filter granules to `_2005_` and deduplicate chips by date (preferring `_DHDH_M_` and highest valid pixel count) before pairing so array dimensions match identically and zero-day (`tbase = 0`) pairs are prevented.
+7. **Adaptive Multilooking by AOI Size (`2 x 1` vs. `6 x 3` Looks):** For large regional plains (`> 4M` raw pixels, e.g., New Amsterdam), use `6 x 3` looks (`30 m x 30 m` square pixels). For focused dam polygons (`< 500k` raw pixels, e.g., Quirke TMA), use `2 x 1` looks (`10 m x 10 m` square pixels) to resolve narrow dam crests and internal divider dykes cleanly.
 
 ---
 
