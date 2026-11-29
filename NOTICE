@@ -1,5 +1,5 @@
 NISAR L-Band InSAR Dam & Embankment Stability Pipeline
-Copyright (C) 2026 manojkgme (https://github.com)
+Copyright (C) 2026 Gangadharan, MK (https://github.com)
 
 This project is licensed under the GNU General Public License v3.0 (see LICENSE).
 
@@ -9,7 +9,7 @@ must be preserved in all copies and derivative works. If you use this software, 
 documentation in scientific publications, engineering assessments, or commercial/public
 applications, please credit the author and cite:
 
-  manojkgme (2026). NISAR L-Band InSAR Dam & Embankment Stability Pipeline (v2.4.0).
+  Gangadharan, MK (2026). NISAR L-Band InSAR Dam & Embankment Stability Pipeline (v2.4.0).
   GitHub repository: https://github.com
 
 Third-Party Components & Upstream Attributions:

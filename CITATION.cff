@@ -5,8 +5,9 @@ title: "NISAR L-Band InSAR Dam & Embankment Stability Pipeline"
 version: 2.4.0
 date-released: 2026-11-29
 authors:
-  - alias: "manojkgme"
-    name: "Manoj K. G."
+  - family-names: "Gangadharan"
+    given-names: "MK"
+    alias: "manojkgme"
 repository-code: "https://github.com"
 license: GPL-3.0
 keywords:
