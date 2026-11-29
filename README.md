@@ -1,6 +1,6 @@
 # Technical & User Manual: NISAR L-Band InSAR Dam & Embankment Stability Pipeline
 
-**Version:** 2.1 (Datum-Aligned & Parallelized Edition)  
+**Version:** 2.2 (3D Mesh & Full 6-Phase Edition)  
 **Target Sensors:** NASA-ISRO Synthetic Aperture Radar (NISAR) L-Band (24 cm Wavelength, 12-Day Repeat)  
 **Primary Stack:** Python 3.11, `asf_search`, `earthaccess`, `h5py`, `snaphu-py`, `MintPy`, `PyAPS`, `Rasterio`, `SciPy`
 
@@ -75,6 +75,9 @@ mamba create -n nisar-dam -c conda-forge \
   tqdm \
   markdown \
   weasyprint \
+  pyvista \
+  trimesh \
+  matplotlib \
   -y
 
 conda activate nisar-dam
@@ -119,7 +122,8 @@ NISAR_PR_PL/
     ├── ifg_test/
     ├── mintpy_ASC_T003/
     ├── mintpy_DESC_T140/
-    └── final_2d/
+    ├── final_2d/
+    └── final_3d/
 ```
 
 ### 4.2 Site Configuration (`config_site.json`)
@@ -168,6 +172,16 @@ V_desc = cos(theta_desc) * V_Vertical + sin(theta_desc) * cos(alpha_desc) * V_Ea
 Outputs `outputs/final_2d/velocity_Vertical_mm_yr.tif` and `outputs/final_2d/velocity_EastWest_mm_yr.tif`.
 ```bash
 python 05_desc_and_2d_decompose.py
+```
+
+---
+
+### 4.8 Phase 6: 3D Terrain & Deformation Mesh Export (`06_export_3d_mesh.py`)
+
+Fetches the Copernicus GLO-30 DEM via `dem_stitcher`, reprojects it onto the multilooked UTM grid, drapes the `-30` to `+30 mm/yr` Vertical velocity raster onto the 3D surface (`VERT_EXAGGERATION = 3.0`), and exports a CAD/WebGL-ready binary glTF 2.0 mesh (`outputs/final_3d/<site_name>_3d_vertical.glb`) plus an isometric PNG preview.
+
+```bash
+python 06_export_3d_mesh.py
 ```
 
 ---
@@ -248,6 +262,8 @@ To transition this verified manual prototype into a multi-user web application s
 | **`tqdm`** | Casper da Costa-Luis et al. | `https://github.com/tqdm/tqdm` | MPL-2.0 / MIT | Permissive under MIT option. |
 | **Python-Markdown** | Waylan Limberg et al. | `://github.com` | BSD-3-Clause | Permissive; retain copyright notice. |
 | **WeasyPrint** | Kozea | `://github.com` | BSD-3-Clause | Permissive; retain copyright notice. |
+
+| **PyVista / Trimesh** | Bane Sullivan, Alex Kaszynski & Michael Dawson-Haggerty | `://github.com` | MIT | Permissive; retain copyright notice. |
 
 ---
 
