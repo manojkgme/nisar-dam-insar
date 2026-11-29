@@ -18,3 +18,7 @@ update_*.py
 .netrc
 .DS_Store
 *.glb
+
+# Local scratch files & screenshots
+02_batch_subset2.py
+SS/
