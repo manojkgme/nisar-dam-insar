@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this software, pipeline, or manual in academic research, engineering reports, or derivative applications, please cite it using the metadata below."
+type: software
+title: "NISAR L-Band InSAR Dam & Embankment Stability Pipeline"
+version: 2.4.0
+date-released: 2026-11-29
+authors:
+  - alias: "manojkgme"
+    name: "Manoj K. G."
+repository-code: "https://github.com"
+license: GPL-3.0
+keywords:
+  - NISAR
+  - InSAR
+  - SAR
+  - MintPy
+  - dam-safety
+  - coastal-engineering
+  - remote-sensing
