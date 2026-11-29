@@ -1,6 +1,6 @@
 {
-  "site_name": "new_amsterdam_guyana",
-  "bbox_wgs84": [-57.6417, 6.1277, -57.3967, 6.438],
+  "site_name": "QuirkeTMA",
+  "bbox_wgs84": [-82.6951, 46.4971, -82.6459, 46.5103],
   "start_date": "2026-06-17",
   "end_date": "2026-11-28",
   "polarization": "HH"

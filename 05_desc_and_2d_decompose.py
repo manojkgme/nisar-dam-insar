@@ -7,7 +7,7 @@ from pyproj import Transformer
 from scipy.ndimage import uniform_filter
 from tqdm import tqdm
 
-LOOKS_Y, LOOKS_X, COH_THRESH, NUM_WORKERS = 6, 3, 0.20, 4
+LOOKS_Y, LOOKS_X, COH_THRESH, NUM_WORKERS = 2, 1, 0.20, 4
 WAVELENGTH_M, INC_DEG = 0.2384035, 37.0
 
 def multilook(arr, ly=LOOKS_Y, lx=LOOKS_X):
@@ -17,7 +17,7 @@ def multilook(arr, ly=LOOKS_Y, lx=LOOKS_X):
         return np.nanmean(arr[:nh * ly, :nw * lx].reshape(nh, ly, nw, lx), axis=(1, 3))
 
 def deduplicate_chips(track_dir):
-    chips = sorted(glob.glob(os.path.join(track_dir, "*_chip.h5")))
+    chips = sorted(glob.glob(os.path.join(track_dir, "*_2005_*_chip.h5")))
     best = {}
     for p in chips:
         d = os.path.basename(p).split("_").pop(0)
@@ -112,7 +112,7 @@ def align_and_decompose(asc_dir, desc_dir, out_dir):
     lon, lat = Transformer.from_crs(f"EPSG:{epsg}", "EPSG:4326", always_xy=True).transform(ux, uy)
     print(f"[SHARED DATUM] Lat: {lat:.6f}, Lon: {lon:.6f}")
     tifs = []
-    for wdir, name in [(asc_dir, "ASC_T003_velocity_LOS_mm_yr.tif"), (desc_dir, "DESC_T140_velocity_LOS_mm_yr.tif")]:
+    for wdir, name in [(asc_dir, "ASC_velocity_LOS_mm_yr.tif"), (desc_dir, "DESC_velocity_LOS_mm_yr.tif")]:
         cfg = os.path.join(wdir, "smallbaselineApp.cfg")
         if os.path.exists(os.path.join(wdir, "inputs", "smallbaselineApp.cfg")): os.remove(os.path.join(wdir, "inputs", "smallbaselineApp.cfg"))
         with open(cfg, "w") as cf: cf.write(f"mintpy.load.processor = isce\nmintpy.compute.cluster = local\nmintpy.compute.numWorker = {NUM_WORKERS}\nmintpy.reference.yx = {r}, {c}\nmintpy.reference.minCoherence = 0.65\nmintpy.reference.maskFile = no\n")
@@ -133,7 +133,7 @@ def align_and_decompose(asc_dir, desc_dir, out_dir):
     lon, lat = Transformer.from_crs(f"EPSG:{epsg}", "EPSG:4326", always_xy=True).transform(ux, uy)
     print(f"[SHARED DATUM] Lat: {lat:.6f}, Lon: {lon:.6f}")
     tifs = []
-    for wdir, name in [(asc_dir, "ASC_T003_velocity_LOS_mm_yr.tif"), (desc_dir, "DESC_T140_velocity_LOS_mm_yr.tif")]:
+    for wdir, name in [(asc_dir, "ASC_velocity_LOS_mm_yr.tif"), (desc_dir, "DESC_velocity_LOS_mm_yr.tif")]:
         cfg = os.path.join(wdir, "smallbaselineApp.cfg")
         if os.path.exists(os.path.join(wdir, "inputs", "smallbaselineApp.cfg")): os.remove(os.path.join(wdir, "inputs", "smallbaselineApp.cfg"))
         with open(cfg, "w") as cf: cf.write(f"mintpy.load.processor = isce\nmintpy.compute.cluster = local\nmintpy.compute.numWorker = {NUM_WORKERS}\nmintpy.reference.yx = {r}, {c}\nmintpy.reference.minCoherence = 0.65\nmintpy.reference.maskFile = no\nmintpy.networkInversion.weightFunc = var\nmintpy.networkInversion.minTempCoh = 0.45\nmintpy.troposphericDelay.method = no\nmintpy.topographicResidual = no\nmintpy.deramp = quadratic\n")
@@ -158,8 +158,8 @@ def align_and_decompose(asc_dir, desc_dir, out_dir):
     print("[SUCCESS] Datum-Aligned 2D Decomposition Complete!")
 
 if __name__ == "__main__":
-    asc_d, desc_d, out_d = os.path.join("outputs", "mintpy_ASC_T003"), os.path.join("outputs", "mintpy_DESC_T140"), os.path.join("outputs", "final_2d")
+    asc_d, desc_d, out_d = os.path.join("outputs", "mintpy_ASC"), os.path.join("outputs", "mintpy_DESC"), os.path.join("outputs", "final_2d")
     os.makedirs(desc_d, exist_ok=True)
-    args = prepare_desc_stack(os.path.join("outputs", "chips", "DESCENDING_track_140"), desc_d)
+    args = prepare_desc_stack(sorted(glob.glob(os.path.join("outputs", "chips", "DESCENDING_track_*")), key=lambda d: len(glob.glob(os.path.join(d, "*_2005_*_chip.h5"))), reverse=True).pop(0), desc_d)
     write_desc_mintpy_inputs(desc_d, *args)
     align_and_decompose(asc_d, desc_d, out_d)

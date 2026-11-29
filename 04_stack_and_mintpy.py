@@ -17,8 +17,8 @@ from scipy.ndimage import uniform_filter
 from tqdm import tqdm
 
 
-LOOKS_Y = 6
-LOOKS_X = 3
+LOOKS_Y = 2
+LOOKS_X = 1
 COH_THRESH = 0.20
 NISAR_WAVELENGTH_M = 0.2384035  # L-band (~1.2575 GHz)
 INCIDENCE_ANGLE_DEG = 37.0      # Nominal NISAR mid-swath incidence angle
@@ -88,7 +88,7 @@ def process_pair(file_ref, file_sec, pair_out_h5):
 
 
 def build_mintpy_inputs(track_dir, work_dir):
-    chip_files = sorted(glob.glob(os.path.join(track_dir, "*_chip.h5")))
+    chip_files = deduplicate_chips(sorted(glob.glob(os.path.join(track_dir, "*_2005_*_chip.h5"))))
     if len(chip_files) < 4:
         raise RuntimeError(f"Need at least 4 dates for SBAS stack, found {len(chip_files)}")
 
@@ -192,7 +192,7 @@ def build_mintpy_inputs(track_dir, work_dir):
     with open(cfg_path, "w") as cf:
         cf.write("mintpy.load.processor        = isce\n")
         cf.write("mintpy.networkInversion.weightFunc = var\n")
-        cf.write("mintpy.networkInversion.minTempCoh = 0.45\n")
+        cf.write("mintpy.networkInversion.minTempCoh = 0.45\nmintpy.reference.minCoherence       = 0.65\n")
         cf.write("mintpy.troposphericDelay.method    = no\n")
         cf.write("mintpy.topographicResidual         = no\n")
         cf.write("mintpy.deramp                      = quadratic\n")
@@ -217,7 +217,7 @@ def export_velocity_geotiff(work_dir, epsg, x_first, y_first, dx, dy):
 
     height, width = vel_mm_yr.shape
     transform = from_origin(x_first, y_first, dx, dy)
-    out_tif = os.path.join(work_dir, "ASC_T003_velocity_LOS_mm_yr.tif")
+    out_tif = os.path.join(work_dir, "ASC_velocity_LOS_mm_yr.tif")
 
     with rasterio.open(
         out_tif,
@@ -238,9 +238,24 @@ def export_velocity_geotiff(work_dir, epsg, x_first, y_first, dx, dy):
     print(f"\n[SUCCESS] Exported LOS Velocity GeoTIFF: {out_tif}")
 
 
+def deduplicate_chips(chip_list):
+    best = {}
+    for p in chip_list:
+        bn = os.path.basename(p)
+        d = bn.split("_").pop(0)
+        with h5py.File(p, "r") as f:
+            slc = f["slc"][:]
+            cnt = int(np.count_nonzero(np.isfinite(slc) & (np.abs(slc) > 0)))
+        if "_DHDH_M_" in bn:
+            cnt += 10000000
+        if d not in best or cnt > best[d]["cnt"]:
+            best[d] = {"cnt": cnt, "path": p}
+    return [best[d]["path"] for d in sorted(best)]
+
+
 def main():
-    track_dir = os.path.join("outputs", "chips", "ASCENDING_track_003")
-    work_dir = os.path.join("outputs", "mintpy_ASC_T003")
+    track_dir = sorted(glob.glob(os.path.join("outputs", "chips", "ASCENDING_track_*")), key=lambda d: len(glob.glob(os.path.join(d, "*_2005_*_chip.h5"))), reverse=True).pop(0)
+    work_dir = os.path.join("outputs", "mintpy_ASC")
     os.makedirs(work_dir, exist_ok=True)
 
     cfg_path, epsg, x_first, y_first, dx, dy = build_mintpy_inputs(track_dir, work_dir)
