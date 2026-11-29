@@ -7,6 +7,9 @@
 - [x] **Site 3 Verified (Phase 7 Steep-Terrain Validation):** Mullaperiyar Dam, Western Ghats, Kerala, India (`EPSG:32643` / `EPSG:32644` cross-UTM, `40 MHz` `_4005_` ultra-high-resolution mode with GLO-30 DEM residual removal at `10 m x 10 m` resolution).
 - [x] **Documentation & Release (`v2.4.0`):** `NISAR_Dam_Stability_Pipeline_Manual.md`, `README.md`, `NISAR_Dam_Stability_Pipeline_Manual_FINAL.pdf` (v2.4), `environment.yml`, GNU GPL-3.0 `LICENSE` / `NOTICE`, and GitHub Release `v2.4.0` (`manojkgme/nisar-dam-insar`).
 
+## Next Session Tester: Phase 7B — Antarctica Ice Shelf & Grounding-Line Validation (`EPSG:3031`)
+- [ ] **Antarctic Polar Stereographic (`EPSG:3031`) Support:** Test NISAR left-looking L-band coverage south of `60°S` (e.g., Pine Island Glacier, Thwaites Glacier, or Ross Ice Shelf grounding line), checking earliest available granules (`start_date` from late 2025 / 2026), dry firn coherence, `EPSG:3031` grid alignment in `02`–`05`, and polar DEM fallback (`REMA` / `BEDMAP` where Copernicus `GLO-30` ends) in `06_export_3d_mesh.py`.
+
 ## Next Session Resume Point: Phase 8 — Production-Identical Local Docker Web App
 - **Branch Strategy:** Create branch `feat/phase8-docker-app` off `main`.
 - **Architecture (`docker-compose.yml`):**
