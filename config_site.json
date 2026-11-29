@@ -1,6 +1,6 @@
 {
-  "site_name": "QuirkeTMA",
-  "bbox_wgs84": [-82.6951, 46.4971, -82.6459, 46.5103],
+  "site_name": "mullai_periyar",
+  "bbox_wgs84": [77.1412, 9.524, 77.1506, 9.5322],
   "start_date": "2026-06-17",
   "end_date": "2026-11-28",
   "polarization": "HH"

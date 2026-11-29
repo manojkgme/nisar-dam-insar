@@ -18,7 +18,7 @@ from tqdm import tqdm
 
 
 LOOKS_Y = 2
-LOOKS_X = 1
+LOOKS_X = 2  # Updated dynamically below
 COH_THRESH = 0.20
 NISAR_WAVELENGTH_M = 0.2384035  # L-band (~1.2575 GHz)
 INCIDENCE_ANGLE_DEG = 37.0      # Nominal NISAR mid-swath incidence angle
@@ -88,7 +88,9 @@ def process_pair(file_ref, file_sec, pair_out_h5):
 
 
 def build_mintpy_inputs(track_dir, work_dir):
-    chip_files = deduplicate_chips(sorted(glob.glob(os.path.join(track_dir, "*_2005_*_chip.h5"))))
+    c40 = deduplicate_chips(sorted(glob.glob(os.path.join(track_dir, "*_4005_*_chip.h5"))))
+    c20 = deduplicate_chips(sorted(glob.glob(os.path.join(track_dir, "*_2005_*_chip.h5"))))
+    chip_files = c40 if len(c40) >= len(c20) else c20
     if len(chip_files) < 4:
         raise RuntimeError(f"Need at least 4 dates for SBAS stack, found {len(chip_files)}")
 
@@ -98,6 +100,8 @@ def build_mintpy_inputs(track_dir, work_dir):
         y_raw = f0["yCoordinates"][:]
         epsg = int(f0.attrs["epsg"])
         dx_raw = float(f0.attrs["dx_m"])
+        LOOKS_X = 2 if dx_raw <= 6.0 else 1
+        LOOKS_Y = 2
         dy_raw = float(f0.attrs["dy_m"])
         raw_h, raw_w = f0["slc"].shape
 
@@ -251,6 +255,18 @@ def deduplicate_chips(chip_list):
         if d not in best or cnt > best[d]["cnt"]:
             best[d] = {"cnt": cnt, "path": p}
     return [best[d]["path"] for d in sorted(best)]
+
+
+
+def select_best_track_chips(direction_prefix):
+    best_bw, best_files = "_2005_", []
+    for d in sorted(glob.glob(os.path.join("outputs", "chips", f"{direction_prefix}_track_*"))):
+        for bw in ("_4005_", "_2005_"):
+            files = deduplicate_chips(sorted(glob.glob(os.path.join(d, f"*{bw}*_chip.h5"))))
+            if len(files) > len(best_files):
+                best_bw, best_files = bw, files
+    print(f"[AUTO-SELECT] {direction_prefix}: {len(best_files)} unique dates using {best_bw} bandwidth")
+    return best_files
 
 
 def main():
