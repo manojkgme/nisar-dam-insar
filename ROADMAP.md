@@ -1,10 +1,11 @@
 # Project Roadmap & Session Log — NISAR Dam & Embankment Stability Pipeline
 
-## Completed & Field-Verified (v2.3)
-- [x] **6-Phase Core Pipeline (`01`–`06`):** ASF discovery, HTTP byte-range HDF5 subsetting (`_2005_` bandwidth filter), `snaphu.unwrap()` parallel unwrapping, `MintPy` SBAS inversion with shared UTM reference datum (`mintpy.reference.yx` + `maskFile = no`), 2D Vertical & East–West decomposition, and Copernicus GLO-30 3D `.glb` mesh export (100-unit Blender/WebGL scale).
-- [x] **Site 1 Verified:** New Amsterdam, Guyana (`EPSG:32621`, Coastal sea defenses & Berbice River embankments at `30 m x 30 m` resolution).
-- [x] **Site 2 Verified:** Quirke TMA, Elliot Lake, Ontario (`EPSG:32617`, Canadian Shield tailings containment dams at `10 m x 10 m` resolution).
-- [x] **Documentation & Version Control:** `NISAR_Dam_Stability_Pipeline_Manual.md`, `README.md`, `NISAR_Dam_Stability_Pipeline_Manual_FINAL.pdf` (v2.3), and `environment.yml` synced on GitHub (`manojkgme/nisar-dam-insar`).
+## Completed & Field-Verified (v2.4.0)
+- [x] **6-Phase Core Pipeline (`01`–`06`):** ASF discovery, HTTP byte-range HDF5 subsetting (auto-selecting `40 MHz` `_4005_` vs. `20 MHz` `_2005_` bandwidths), `snaphu.unwrap()` parallel unwrapping, `MintPy` SBAS inversion with shared UTM reference datum (`mintpy.reference.yx` + `maskFile = no`), Copernicus GLO-30 DEM topographic residual removal (`dem_stitcher` + `slantRangeDistance` + real `bperp` + `mintpy.topographicResidual = yes`), cross-UTM-zone 2D Vertical & East–West decomposition, and 3D `.glb` mesh export (100-unit Blender/WebGL scale).
+- [x] **Site 1 Verified:** New Amsterdam, Guyana (`EPSG:32621`, `20 MHz` `_2005_`, Coastal sea defenses & Berbice River embankments at `30 m x 30 m` resolution).
+- [x] **Site 2 Verified:** Quirke TMA, Elliot Lake, Ontario (`EPSG:32617`, `20 MHz` `_2005_`, Canadian Shield tailings containment dams at `10 m x 10 m` resolution).
+- [x] **Site 3 Verified (Phase 7 Steep-Terrain Validation):** Mullaperiyar Dam, Western Ghats, Kerala, India (`EPSG:32643` / `EPSG:32644` cross-UTM, `40 MHz` `_4005_` ultra-high-resolution mode with GLO-30 DEM residual removal at `10 m x 10 m` resolution).
+- [x] **Documentation & Release (`v2.4.0`):** `NISAR_Dam_Stability_Pipeline_Manual.md`, `README.md`, `NISAR_Dam_Stability_Pipeline_Manual_FINAL.pdf` (v2.4), `environment.yml`, GNU GPL-3.0 `LICENSE` / `NOTICE`, and GitHub Release `v2.4.0` (`manojkgme/nisar-dam-insar`).
 
 ## Next Session Resume Point: Phase 8 — Production-Identical Local Docker Web App
 - **Branch Strategy:** Create branch `feat/phase8-docker-app` off `main`.
@@ -18,5 +19,6 @@
   - `app/main.py` (FastAPI + TiTiler router)
   - `app/static/index.html` (Leaflet map + Three.js `.glb` viewer)
 
-## Future Validation Milestone: Phase 7 — Steep-Terrain BC Hydro Dam
-- [ ] Validate on a local British Columbia mountain reservoir dam (e.g., **Coquitlam Dam**, **Ruskin Dam**, **Stave Falls Dam**, or **Strathcona Dam** on Vancouver Island) with `dem_stitcher` GLO-30 DEM (`mintpy.topographicResidual = yes`) and `PyAPS` ERA5 tropospheric delay removal.
+## Future Enhancement Backlog
+- [ ] **ERA5 Atmospheric Delay (`PyAPS`):** Integrate optional `mintpy.troposphericDelay.method = pyaps` when CDS API credentials (`~/.cdsapirc`) are mounted into the Docker worker.
+- [ ] **Automated Water/Land-Cover Masking:** Integrate **ESA WorldCover 10 m** classification for automated reference point scoring (`slope < 10°`, non-water, coherence `> 0.85`).
