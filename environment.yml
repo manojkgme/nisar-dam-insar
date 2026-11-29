@@ -1,0 +1,21 @@
+name: nisar-dam
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=3.11
+  - isce3
+  - mintpy
+  - snaphu
+  - asf_search
+  - earthaccess
+  - h5py
+  - rasterio
+  - shapely
+  - pyproj
+  - pyaps3
+  - dem_stitcher
+  - scipy
+  - tqdm
+  - markdown
+  - weasyprint

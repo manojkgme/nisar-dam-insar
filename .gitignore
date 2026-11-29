@@ -1,0 +1,19 @@
+# Radar data, HDF5 stacks, and GeoTIFF outputs
+outputs/
+*.h5
+*.tif
+*.cpx
+*.flt
+*.unw
+
+# Temporary patch scripts & Python cache
+__pycache__/
+*.py[cod]
+patch_*.py
+fix_*.py
+polish_*.py
+update_*.py
+
+# Credentials & OS files
+.netrc
+.DS_Store
