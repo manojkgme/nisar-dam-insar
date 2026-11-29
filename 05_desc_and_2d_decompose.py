@@ -80,6 +80,36 @@ def prepare_desc_stack(track_dir, work_dir):
             fut.result()
     return tasks, rows, cols, epsg, xf, yf, dx, dy
 
+
+def fetch_dem_for_grid(rows, cols, epsg, x_first, y_first, dx, dy_abs):
+    import json
+    from rasterio.transform import from_origin
+    from rasterio.warp import reproject, Resampling
+    from dem_stitcher import stitch_dem
+    with open("config_site.json", "r") as cf:
+        bbox = json.load(cf)["bbox_wgs84"]
+    pad_bbox = [bbox[0] - 0.02, bbox[1] - 0.02, bbox[2] + 0.02, bbox[3] + 0.02]
+    dem_wgs84, dem_prof = stitch_dem(
+        bounds=pad_bbox,
+        dem_name="glo_30",
+        dst_ellipsoidal_height=False,
+        dst_area_or_point="Area",
+    )
+    dem_utm = np.zeros((rows, cols), dtype=np.float32)
+    reproject(
+        source=dem_wgs84,
+        destination=dem_utm,
+        src_transform=dem_prof["transform"],
+        src_crs=dem_prof["crs"],
+        dst_transform=from_origin(x_first, y_first, dx, dy_abs),
+        dst_crs=f"EPSG:{epsg}",
+        resampling=Resampling.bilinear,
+        src_nodata=dem_prof.get("nodata", np.nan),
+        dst_nodata=0.0,
+    )
+    return np.nan_to_num(dem_utm, nan=0.0).astype(np.float32)
+
+
 def write_desc_mintpy_inputs(work_dir, tasks, rows, cols, epsg, xf, yf, dx, dy):
     n = len(tasks)
     attrs = {"WAVELENGTH": str(WAVELENGTH_M), "ALOOKS": str(LOOKS_Y), "RLOOKS": str(LOOKS_X), "EARTH_RADIUS": "6378137.0", "HEIGHT": "747000.0", "HEADING": "-168.0", "ORBIT_DIRECTION": "DESCENDING", "PLATFORM": "NISAR", "PROCESSOR": "isce", "EPSG": str(epsg), "X_FIRST": str(xf), "Y_FIRST": str(yf), "X_STEP": str(dx), "Y_STEP": str(-dy), "X_UNIT": "meters", "Y_UNIT": "meters", "WIDTH": str(cols), "LENGTH": str(rows), "FILE_LENGTH": str(rows), "FILE_TYPE": "ifgramStack", "UNIT": "radian"}
@@ -96,9 +126,10 @@ def write_desc_mintpy_inputs(work_dir, tasks, rows, cols, epsg, xf, yf, dx, dy):
     with h5py.File(os.path.join(work_dir, "inputs", "geometryGeo.h5"), "w") as gm:
         for k, v in attrs.items(): gm.attrs[k] = v
         gm.attrs["FILE_TYPE"] = "geometry"
-        gm.create_dataset("height", data=np.zeros((rows, cols), "float32"), compression="gzip")
+        gm.create_dataset("height", data=fetch_dem_for_grid(rows, cols, epsg, xf, yf, dx, dy), compression="gzip")
         gm.create_dataset("incidenceAngle", data=np.full((rows, cols), INC_DEG, "float32"), compression="gzip")
         gm.create_dataset("azimuthAngle", data=np.full((rows, cols), 102.0, "float32"), compression="gzip")
+        gm.create_dataset("slantRangeDistance", data=np.full((rows, cols), 935342.0, dtype="float32"), compression="gzip")
         gm.create_dataset("shadowMask", data=np.zeros((rows, cols), "bool"), compression="gzip")
     cfg = os.path.join(work_dir, "smallbaselineApp.cfg")
     with open(cfg, "w") as cf: cf.write("mintpy.load.processor = isce\nmintpy.reference.minCoherence = 0.65\nmintpy.reference.maskFile = no\n")
@@ -143,7 +174,7 @@ def align_and_decompose(asc_dir, desc_dir, out_dir):
     for wdir, name in [(asc_dir, "ASC_velocity_LOS_mm_yr.tif"), (desc_dir, "DESC_velocity_LOS_mm_yr.tif")]:
         cfg = os.path.join(wdir, "smallbaselineApp.cfg")
         if os.path.exists(os.path.join(wdir, "inputs", "smallbaselineApp.cfg")): os.remove(os.path.join(wdir, "inputs", "smallbaselineApp.cfg"))
-        with open(cfg, "w") as cf: cf.write(f"mintpy.load.processor = isce\nmintpy.compute.cluster = local\nmintpy.compute.numWorker = {NUM_WORKERS}\nmintpy.reference.yx = {r}, {c}\nmintpy.reference.minCoherence = 0.65\nmintpy.reference.maskFile = no\nmintpy.networkInversion.weightFunc = var\nmintpy.networkInversion.minTempCoh = 0.45\nmintpy.troposphericDelay.method = no\nmintpy.topographicResidual = no\nmintpy.deramp = quadratic\n")
+        with open(cfg, "w") as cf: cf.write(f"mintpy.load.processor = isce\nmintpy.compute.cluster = local\nmintpy.compute.numWorker = {NUM_WORKERS}\nmintpy.reference.yx = {r}, {c}\nmintpy.reference.minCoherence = 0.65\nmintpy.reference.maskFile = no\nmintpy.networkInversion.weightFunc = var\nmintpy.networkInversion.minTempCoh = 0.45\nmintpy.troposphericDelay.method = no\nmintpy.topographicResidual = yes\nmintpy.deramp = quadratic\n")
         subprocess.run(["smallbaselineApp.py", os.path.abspath(cfg), "--start", "reference_point", "--end", "velocity"], cwd=wdir, check=True)
         with h5py.File(os.path.join(wdir, "velocity.h5"), "r") as vf, h5py.File(os.path.join(wdir, "temporalCoherence.h5"), "r") as tf:
             vel = np.where(tf["temporalCoherence"][:] >= 0.45, vf["velocity"][:] * 1000.0, np.nan).astype(np.float32)

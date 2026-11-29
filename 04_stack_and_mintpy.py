@@ -186,9 +186,10 @@ def build_mintpy_inputs(track_dir, work_dir):
         for k, v in common_attrs.items():
             gm.attrs[k] = v
         gm.attrs["FILE_TYPE"] = "geometry"
-        gm.create_dataset("height", data=np.zeros((rows, cols), dtype="float32"), compression="gzip")
+        gm.create_dataset("height", data=fetch_dem_for_grid(rows, cols, epsg, x_first, y_first, dx, dy), compression="gzip")
         gm.create_dataset("incidenceAngle", data=np.full((rows, cols), INCIDENCE_ANGLE_DEG, dtype="float32"), compression="gzip")
         gm.create_dataset("azimuthAngle", data=np.full((rows, cols), -102.0, dtype="float32"), compression="gzip")
+        gm.create_dataset("slantRangeDistance", data=np.full((rows, cols), 935342.0, dtype="float32"), compression="gzip")
         gm.create_dataset("shadowMask", data=np.zeros((rows, cols), dtype="bool"), compression="gzip")
 
     # Write MintPy configuration file
@@ -267,6 +268,36 @@ def select_best_track_chips(direction_prefix):
                 best_bw, best_files = bw, files
     print(f"[AUTO-SELECT] {direction_prefix}: {len(best_files)} unique dates using {best_bw} bandwidth")
     return best_files
+
+
+
+def fetch_dem_for_grid(rows, cols, epsg, x_first, y_first, dx, dy_abs):
+    import json
+    from rasterio.transform import from_origin
+    from rasterio.warp import reproject, Resampling
+    from dem_stitcher import stitch_dem
+    with open("config_site.json", "r") as cf:
+        bbox = json.load(cf)["bbox_wgs84"]
+    pad_bbox = [bbox[0] - 0.02, bbox[1] - 0.02, bbox[2] + 0.02, bbox[3] + 0.02]
+    dem_wgs84, dem_prof = stitch_dem(
+        bounds=pad_bbox,
+        dem_name="glo_30",
+        dst_ellipsoidal_height=False,
+        dst_area_or_point="Area",
+    )
+    dem_utm = np.zeros((rows, cols), dtype=np.float32)
+    reproject(
+        source=dem_wgs84,
+        destination=dem_utm,
+        src_transform=dem_prof["transform"],
+        src_crs=dem_prof["crs"],
+        dst_transform=from_origin(x_first, y_first, dx, dy_abs),
+        dst_crs=f"EPSG:{epsg}",
+        resampling=Resampling.bilinear,
+        src_nodata=dem_prof.get("nodata", np.nan),
+        dst_nodata=0.0,
+    )
+    return np.nan_to_num(dem_utm, nan=0.0).astype(np.float32)
 
 
 def main():
