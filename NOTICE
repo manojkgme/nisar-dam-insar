@@ -1,0 +1,14 @@
+NISAR L-Band InSAR Dam & Embankment Stability Pipeline
+Copyright (C) 2026 manojkgme
+
+This project is licensed under the GNU General Public License v3.0 (see LICENSE).
+
+Third-Party Components & Upstream Attributions:
+- MintPy (GPL-3.0): Zhang Yunjun et al., University of Miami / Caltech
+- PyAPS (GPL-3.0): Romain Jolivet et al., Caltech
+- ISCE3 (Apache-2.0): NASA Jet Propulsion Laboratory / Caltech
+- dem_stitcher (Apache-2.0): Charlie Marshak et al., NASA Jet Propulsion Laboratory
+- snaphu-py (BSD-3-Clause) / SNAPHU (Stanford University terms): NASA JPL & C. Chen / H. Zebker
+- asf_search (BSD-3-Clause): Alaska Satellite Facility
+- earthaccess (MIT): NSIDC / NASA Openscapes
+- PyVista / Trimesh (MIT): Bane Sullivan, Alex Kaszynski & Michael Dawson-Haggerty
