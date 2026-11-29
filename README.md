@@ -1,6 +1,6 @@
 # Technical & User Manual: NISAR L-Band InSAR Dam & Embankment Stability Pipeline
 
-**Version:** 2.3 (Site-Agnostic Multi-Region Edition)  
+**Version:** 2.4 (Global 40MHz, Cross-UTM & DEM-Corrected Edition)  
 **Target Sensors:** NASA-ISRO Synthetic Aperture Radar (NISAR) L-Band (24 cm Wavelength, 12-Day Repeat)  
 **Primary Stack:** Python 3.11, `asf_search`, `earthaccess`, `h5py`, `snaphu-py`, `MintPy`, `PyAPS`, `Rasterio`, `SciPy`
 
@@ -148,6 +148,17 @@ NISAR_PR_PL/
 }
 ```
 
+#### Example C: Steep-Terrain Masonry Gravity Dam (Mullaperiyar Dam, Kerala, India)
+```json
+{
+  "site_name": "mullai_periyar",
+  "bbox_wgs84": [77.1412, 9.524, 77.1506, 9.5322],
+  "start_date": "2026-06-17",
+  "end_date": "2026-11-28",
+  "polarization": "HH"
+}
+```
+
 ### 4.3 Phase 1: Granule Discovery (`01_search.py`)
 Queries NASA's Alaska Satellite Facility (ASF) catalog for NISAR `GSLC` granules intersecting `bbox_wgs84` and saves metadata to `outputs/search_results.json`.
 ```bash
@@ -258,6 +269,10 @@ To transition this verified manual prototype into a multi-user web application s
 
 6. **Mixed Bandwidths & Re-Processed Granules (`_2005_` vs. `_4005_`):** Certain tracks acquire overlapping `20 MHz` (`_2005_`, `10 m x 5 m` spacing) and `40 MHz` (`_4005_`, `5 m x 5 m` spacing) frames or re-processed versions (`J_002` vs. `J_001`) on the same date. Filter granules to `_2005_` and deduplicate chips by date (preferring `_DHDH_M_` and highest valid pixel count) before pairing so array dimensions match identically and zero-day (`tbase = 0`) pairs are prevented.
 7. **Adaptive Multilooking by AOI Size (`2 x 1` vs. `6 x 3` Looks):** For large regional plains (`> 4M` raw pixels, e.g., New Amsterdam), use `6 x 3` looks (`30 m x 30 m` square pixels). For focused dam polygons (`< 500k` raw pixels, e.g., Quirke TMA), use `2 x 1` looks (`10 m x 10 m` square pixels) to resolve narrow dam crests and internal divider dykes cleanly.
+
+8. **Global 40 MHz (`_4005_`) Regional Observation Plans (e.g., India):** While North/South America background passes primarily use `20 MHz` (`_2005_`, `10 m x 5 m`), regions such as India primarily acquire `40 MHz` (`_4005_`, `5 m x 5 m` native spacing). Automatically select the dominant bandwidth per track and adjust multilooking (`2 x 2` on `5 m x 5 m` vs. `2 x 1` on `10 m x 5 m`) to maintain square `10 m x 10 m` ground pixels.
+9. **Cross-UTM-Zone 2D Decomposition:** Sites near a 6-degree UTM meridian (such as Mullaperiyar Dam at `77.14°E`) can have Ascending and Descending tracks geocoded in adjacent UTM zones (`EPSG:32643` vs. `EPSG:32644`). Always read each track's `EPSG` independently during `rasterio.warp.reproject()`.
+10. **Copernicus GLO-30 DEM & `topographicResidual = yes`:** For steep canyon dams, populate `geometryGeo.h5` with real `dem_stitcher` GLO-30 heights and `slantRangeDistance` (`935342.0 m`), write real `perpendicularBaseline` (`bperp`) differences into `ifgramStack.h5`, and enable `mintpy.topographicResidual = yes`.
 
 ---
 
