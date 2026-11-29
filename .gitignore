@@ -17,3 +17,4 @@ update_*.py
 # Credentials & OS files
 .netrc
 .DS_Store
+*.glb
